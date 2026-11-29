@@ -26,7 +26,7 @@ public final class WekaDatasetFactory {
     public static final String CLASS_ATTRIBUTE = "Bugginess";
     public static final String BUGGY = "yes";
     public static final String LOC_ATTRIBUTE = "LOC";
-    private static final String SMELLS_ATTRIBUTE = "NSmells";
+    public static final String SMELLS_ATTRIBUTE = "NSmells";
 
     private WekaDatasetFactory() {
     }
