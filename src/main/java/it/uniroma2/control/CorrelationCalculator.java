@@ -13,11 +13,14 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * Milestone 3, Fase 2: correlazioni di Pearson e di Spearman di ogni feature con NSmells e con la difettosità, sul
- * dataset A con i valori originali (senza log), e le medie in A, B+ e C.
+ * dataset A con i valori originali (senza log), e le medie in A, B+, B e C.
  *
  * <p>Spearman è la correlazione di Pearson calcolata sui ranghi (a parità di valore, il rango medio): non risente di
  * distribuzioni molto storte come LOC o NSmells. Con la difettosità (0/1) Pearson è la correlazione punto-biseriale.
  * Il p-value (a due code) viene dal test t sulla correlazione, t² = r²(n − 2)/(1 − r²), che segue una F(1, n − 2).
+ *
+ * <p>B sono le righe di B+ con NSmells = 0 (WhatIfDatasets controlla che non cambi altro): la media in B si calcola
+ * sulle righe di B+ prendendo per NSmells il valore 0.
  */
 public final class CorrelationCalculator {
 
@@ -32,14 +35,16 @@ public final class CorrelationCalculator {
         for (int f = 0; f < dataset.featureNames().size(); f++) {
             int index = f;
             ToDoubleFunction<DatasetRow> feature = r -> Double.parseDouble(r.features().get(index));
-            result.add(row(dataset.featureNames().get(f), values(rows, feature), smells, buggy, rows, feature));
+            result.add(row(dataset.featureNames().get(f), values(rows, feature), smells, buggy, rows, feature,
+                    feature));
         }
-        result.add(row(WekaDatasetFactory.SMELLS_ATTRIBUTE, smells, smells, buggy, rows, DatasetRow::nSmells));
+        result.add(row(WekaDatasetFactory.SMELLS_ATTRIBUTE, smells, smells, buggy, rows, DatasetRow::nSmells,
+                r -> 0));
         return result;
     }
 
     private static CorrelationRow row(String name, double[] x, double[] smells, double[] buggy, List<DatasetRow> rows,
-                                      ToDoubleFunction<DatasetRow> feature) {
+                                      ToDoubleFunction<DatasetRow> feature, ToDoubleFunction<DatasetRow> featureInB) {
         double[] rx = ranks(x);
         double ps = pearson(x, smells);
         double ss = pearson(rx, ranks(smells));
@@ -48,7 +53,7 @@ public final class CorrelationCalculator {
         int n = x.length;
         return new CorrelationRow(name, ps, pValue(ps, n), ss, pValue(ss, n), pb, pValue(pb, n), sb, pValue(sb, n),
                 mean(rows, feature, r -> true), mean(rows, feature, r -> r.nSmells() > 0),
-                mean(rows, feature, r -> r.nSmells() == 0));
+                mean(rows, featureInB, r -> r.nSmells() > 0), mean(rows, feature, r -> r.nSmells() == 0));
     }
 
     static double pearson(double[] x, double[] y) {

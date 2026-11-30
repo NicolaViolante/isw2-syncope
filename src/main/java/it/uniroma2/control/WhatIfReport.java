@@ -183,11 +183,13 @@ public final class WhatIfReport {
         List<List<String>> rows = new ArrayList<>();
         for (CorrelationRow r : correlations) {
             rows.add(List.of(r.feature(), decimal(r.meanA(), "%.2f"), decimal(r.meanBPlus(), "%.2f"),
-                    decimal(r.meanC(), "%.2f"), r.meanC() == 0 ? "n.d." : decimal(r.meanBPlus() / r.meanC(), "%.2f")));
+                    decimal(r.meanB(), "%.2f"), decimal(r.meanC(), "%.2f"),
+                    r.meanC() == 0 ? "n.d." : decimal(r.meanBPlus() / r.meanC(), "%.2f")));
         }
-        return new TextTable("Medie delle feature in A, B+ e C",
-                List.of("Feature", "Media A", "Media B+", "Media C", "B+ / C"), rows,
-                "Valori originali, senza log. B ha le stesse medie di B+ tranne NSmells (0).");
+        return new TextTable("Medie delle feature in A, B+, B e C",
+                List.of("Feature", "Media A", "Media B+", "Media B", "Media C", "B+ / C"), rows,
+                "Valori originali, senza log. B è B+ con NSmells = 0: le medie coincidono con B+ tranne "
+                        + "NSmells.");
     }
 
     static TextTable bySize(List<SizeBucket> sizes) {

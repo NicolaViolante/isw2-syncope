@@ -51,12 +51,12 @@ public final class WhatIfCsvWriter {
     public static void writeCorrelations(List<CorrelationRow> rows, Path file) throws IOException {
         List<String> lines = new ArrayList<>(List.of(
                 "Feature,PearsonNSmells,pPearsonNSmells,SpearmanNSmells,pSpearmanNSmells,PearsonBugginess,"
-                        + "pPearsonBugginess,SpearmanBugginess,pSpearmanBugginess,MeanA,MeanBPlus,MeanC"));
+                        + "pPearsonBugginess,SpearmanBugginess,pSpearmanBugginess,MeanA,MeanBPlus,MeanB,MeanC"));
         for (CorrelationRow r : rows) {
             lines.add(String.join(",", r.feature(), num(r.pearsonSmells()), num(r.pPearsonSmells()),
                     num(r.spearmanSmells()), num(r.pSpearmanSmells()), num(r.pearsonBuggy()), num(r.pPearsonBuggy()),
                     num(r.spearmanBuggy()), num(r.pSpearmanBuggy()), num(r.meanA()), num(r.meanBPlus()),
-                    num(r.meanC())));
+                    num(r.meanB()), num(r.meanC())));
         }
         write(lines, file);
     }
